@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+id = "drive_recorder"
+version = "1.5.1"
+name = "EasyToAnimate Link"
+tagline = "Type a code from EasyToAnimate to get your animated car"
+maintainer = "EasyToAnimate"
+type = "add-on"
+tags = ["Animation", "Rigging"]
+blender_version_min = "5.1.0"
+license = ["SPDX:GPL-3.0-or-later"]
+
+[permissions]
+files = "Swaps cars and drives with the EasyToAnimate app"
+network = "Gets the drive that belongs to a code you type"

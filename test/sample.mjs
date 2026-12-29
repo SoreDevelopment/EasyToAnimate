@@ -1,0 +1,11 @@
+import { launch, shot, fakePad, driveABit } from './run.mjs';
+const { app, page } = await launch();
+await page.waitForTimeout(2500); await shot(page, 'start');
+await page.click('#sample'); await page.waitForTimeout(1200); await shot(page, 'setup');
+await fakePad(page);
+await page.click('#go'); await page.waitForTimeout(800); await shot(page, 'ready');
+await driveABit(page);
+console.log(await page.evaluate(() => ({ sec: __app.drive.seconds, v: __app.drive.v.speed, x: __app.drive.v.x, y: __app.drive.v.y })));
+await page.evaluate(() => setPad({ b: 1 })); await page.waitForTimeout(1500);
+await shot(page, 'review');
+await app.close();

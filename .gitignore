@@ -1,0 +1,9 @@
+node_modules/
+dist/
+release/
+blender/drive_recorder_addon.zip
+__pycache__/
+service.local.json
+*.log
+.DS_Store
+Thumbs.db

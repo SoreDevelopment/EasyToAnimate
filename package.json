@@ -1,0 +1,77 @@
+{
+  "name": "drive-recorder",
+  "version": "1.6.0",
+  "description": "Drive a car with a controller and get it back into Blender as an animation",
+  "main": "main.js",
+  "author": "SoreDevelopment",
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "fflate": "^0.8.4"
+  },
+  "productName": "EasyToAnimate",
+  "type": "commonjs",
+  "scripts": {
+    "win": "node build.mjs && electron-builder --win --x64",
+    "test": "node test/physics.test.mjs && node test/realcars.test.mjs && node test/smooth.test.mjs"
+  },
+  "build": {
+    "appId": "app.drive-recorder",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "online.js",
+      "package.json",
+      "dist/**/*",
+      "blender/**/*"
+    ],
+    "asarUnpack": [
+      "blender/**/*"
+    ],
+    "publish": null,
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum",
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "guid": "6c2e7a85-e53d-57d1-9c15-4c685e57054c",
+      "include": "build/installer.nsh",
+      "artifactName": "EasyToAnimate-Setup.exe",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    },
+    "extraFiles": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE.txt"
+      },
+      "THIRD-PARTY-NOTICES.txt"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "mediabunny": "^1.66.8",
+    "playwright-core": "^1.66.1",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.188.0",
+    "three-mesh-bvh": "^0.10.1"
+  },
+  "private": true,
+  "homepage": "https://github.com/SoreDevelopment/EasyToAnimate",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SoreDevelopment/EasyToAnimate.git"
+  }
+}

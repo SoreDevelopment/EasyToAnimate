@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data: %SERVICE%; media-src %SERVICE%; style-src 'self' 'unsafe-inline'">
+<title>EasyToAnimate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-step="start">
+<canvas id="view"></canvas>
+
+<header>
+  <ol id="steps">
+    <li data-for="start">Bring in a car</li>
+    <li data-for="setup">Check the wheels</li>
+    <li data-for="drive">Drive</li>
+    <li data-for="review">Get the code</li>
+  </ol>
+  <nav>
+    <button id="communityTab" class="online" aria-pressed="false">Community</button>
+    <button id="historyTab" aria-pressed="false">History</button>
+    <button id="settingsTab" aria-pressed="false">Settings</button>
+    <button id="account" class="online">Sign in</button>
+  </nav>
+  <div id="pad" class="off"><i></i><span>Controller not found</span></div>
+</header>
+
+<section id="start">
+  <div class="card">
+    <h1>Bring in a car</h1>
+    <p>Drop the file you downloaded here. ZIP files work too, so there is no need to unpack.</p>
+    <div class="row">
+      <button class="main" id="open">Choose a file</button>
+      <button id="sample">Use the sample car</button>
+    </div>
+    <p class="small">GLB, glTF, FBX, OBJ, BLEND or ZIP. Models with separate wheels work best.</p>
+    <div id="addonBox">
+      <p class="small" id="addonText"></p>
+      <button class="text" id="addon">Add the Blender plugin</button>
+    <div id="byHand" hidden><p>You can also add it by hand: drag the plugin file into the Blender window and press OK.</p><button class="text" id="showPlugin">Show the plugin file</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="setup" class="bar">
+  <div class="lead"><h2 id="found"></h2><p id="foundHint"></p></div>
+  <div class="tools">
+    <label>Driving <select id="style"></select></label>
+    <label>Place <select id="map"></select></label>
+    <button id="scene">Bring in a scene</button>
+    <button class="main" id="go">Drive</button>
+  </div>
+  <div class="tools" id="realRow">
+    <label>Real car <input id="real" type="text" list="realList" placeholder="Type the car you drive" autocomplete="off" spellcheck="false"></label>
+    <datalist id="realList"></datalist>
+    <p id="realFacts"></p>
+    <button id="realEdit" aria-expanded="false">Change figures</button>
+    <div class="tools" id="realOwn" hidden>
+      <label>Kind <select id="ownKind"></select></label>
+      <label>Top speed <input id="ownTop" type="number" min="20" max="500" step="1"> km/h</label>
+      <label>0 to 100 <input id="ownT100" type="number" min="1.5" max="60" step="0.1"> s</label>
+      <label>Weight <input id="ownKg" type="number" min="80" max="20000" step="10"> kg</label>
+    </div>
+  </div>
+  <div class="tools">
+    <button id="flip">Swap front and back</button>
+    <button id="turn">Turn front 90°</button>
+    <button id="tip">Stand upright</button>
+    <button id="fix" aria-pressed="false">Fix wheels</button>
+    <label>Length <input id="length" type="number" min="0.5" max="30" step="0.1"> m</label>
+  </div>
+</section>
+
+<section id="place" class="bar">
+  <div class="lead"><h2>Pick the start</h2><p>Click the road where the car starts, and drag towards where it should drive. Right-drag turns the view, and the wheel zooms.</p><p id="bumps"></p></div>
+  <div class="tools">
+    <label>Scene scale <input id="sceneScale" type="number" min="0.0001" step="any"></label>
+    <button id="smooth" aria-pressed="false">Smooth the road</button>
+    <button id="otherScene">Another scene</button>
+    <button id="placeBack">Back</button>
+    <button class="main" id="placeGo">Drive</button>
+  </div>
+</section>
+
+<div id="tags"></div>
+
+<section id="hud">
+  <div id="rec"><i></i><b>0:00.0</b><span>Press the throttle to start recording</span></div>
+  <div id="speed"><b>0</b> km/h</div>
+  <div id="help"></div>
+  <div id="driveButtons">
+    <button id="camera">Camera: Chase</button>
+    <button id="restart">Start over</button>
+    <button class="main" id="finish">Finish</button>
+  </div>
+</section>
+
+<section id="review" class="bar">
+  <div class="line">
+    <button id="play" class="square" aria-label="Pause">❚❚</button>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in the drive">
+    <output id="time">0:00.0</output>
+  </div>
+  <div class="tools">
+    <label>Name <input id="name" type="text" maxlength="40"></label>
+    <label class="check"><input id="withCam" type="checkbox" checked> Include the camera</label>
+    <label class="check" id="withSceneBox"><input id="withScene" type="checkbox" checked> Include the scene</label>
+    <button id="look" aria-pressed="false">Look around</button>
+  </div>
+  <div class="tools">
+    <button id="again">Drive again</button>
+    <button id="glb">Save as GLB</button>
+    <button id="publish" class="online">Publish</button>
+    <button class="main" id="send">Get code</button>
+  </div>
+</section>
+
+<section id="history">
+  <div class="sheet">
+    <div class="top"><div><h1>History</h1><p id="historyHint"></p></div><button id="historyBack">Back</button></div>
+    <ul id="drives"></ul>
+    <p id="noDrives">No drives yet. Record one and press Get code, and it will be listed here.</p>
+  </div>
+</section>
+
+<section id="community">
+  <div class="sheet">
+    <div class="top"><div><h1>Community</h1><p>Drives that people published. Free ones have a code you can type in Blender, and showcases are here to watch.</p></div><button id="communityBack">Back</button></div>
+    <div class="row" id="kinds"><button data-kind="all" aria-pressed="true">All</button><button data-kind="free" aria-pressed="false">Free to use</button><button data-kind="showcase" aria-pressed="false">Showcase</button></div>
+    <ul id="shared"></ul>
+    <p id="noShared"></p>
+    <button id="moreShared" hidden>Show more</button>
+  </div>
+</section>
+
+<section id="settings">
+  <div class="sheet">
+    <div class="top"><h1>Settings</h1><button id="settingsBack">Back</button></div>
+    <h2>Driving</h2>
+    <ul class="rows">
+      <li><div><b>Speed</b></div><select id="likeMph" aria-label="Speed"><option value="">km/h</option><option value="1">mph</option></select></li>
+      <li><div><b>Driving at the start</b></div><select id="likeStyle" aria-label="Driving at the start"></select></li>
+      <li><div><b>Camera at the start</b></div><select id="likeCamera" aria-label="Camera at the start"></select></li>
+      <li><div><b>Smooth the road of new scenes</b><span>Takes bumps and holes out as soon as you bring a scene in.</span></div><input type="checkbox" id="likeSmooth" aria-label="Smooth the road of new scenes"></li>
+    </ul>
+    <h2 class="online">Account</h2>
+    <p class="online" id="settingsNote" role="status"></p>
+    <ul class="rows online" id="accountRows"></ul>
+    <h2 class="online">Server</h2>
+    <ul class="rows online"><li><div><b>For whoever runs the server</b><span>Backups, and letting someone back in. You need the owner key.</span></div><div class="do"><button id="ownerOpen">Open</button></div></li></ul>
+    <p class="small" id="version"></p>
+  </div>
+</section>
+
+<dialog id="accountBox" aria-labelledby="accountTitle">
+  <form id="accountForm" novalidate>
+    <h2 id="accountTitle"></h2>
+    <p id="accountWhy"></p>
+    <label class="field" id="nameField">Name others see <input id="userName" type="text" maxlength="24" autocomplete="off" spellcheck="false"></label>
+    <label class="field">Email <input id="email" type="email" autocomplete="off" spellcheck="false"></label>
+    <label class="field">Password <input id="password" type="password" autocomplete="off"></label>
+    <label class="field" id="stepField" hidden>Code from your authenticator app, or a backup code <input id="step" type="text" inputmode="numeric" maxlength="14" autocomplete="off" spellcheck="false"></label>
+    <p class="wrong" id="accountError" role="alert"></p>
+    <div class="row"><button class="main" id="accountGo"></button><button type="button" id="accountCancel">Cancel</button></div>
+    <button type="button" class="text" id="forgot">Forgot your password?</button>
+    <button type="button" class="text" id="accountSwitch"></button>
+  </form>
+</dialog>
+
+<dialog id="askBox" aria-labelledby="askTitle">
+  <form id="askForm" novalidate>
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <div id="askExtra"></div>
+    <div id="askFields"></div>
+    <p class="wrong" id="askError" role="alert"></p>
+    <div class="row"><button class="main" id="askGo"></button><button type="button" id="askCancel">Cancel</button></div>
+    <button type="button" class="text" id="askOther" hidden></button>
+  </form>
+</dialog>
+
+<dialog id="codesBox" aria-labelledby="codesTitle">
+  <h2 id="codesTitle">Your backup codes</h2>
+  <p>Keep these somewhere safe, not only on this computer. Each works once: to set a new password when you forget yours, or instead of the code from your authenticator app.</p>
+  <ol id="codesList"></ol>
+  <div class="row"><button id="codesSave">Save as a file</button><button id="codesCopy">Copy</button><button class="main" id="codesDone">I have kept them</button></div>
+</dialog>
+
+<dialog id="ownerBox" aria-labelledby="ownerTitle">
+  <h2 id="ownerTitle">For whoever runs the server</h2>
+  <p>A backup holds all accounts and drives, so keep it private. Using the same folder again only fetches what is new.</p>
+  <label class="field">Owner key <input id="ownerKey" type="password" autocomplete="off"></label>
+  <p class="wrong" id="ownerError" role="alert"></p>
+  <p id="ownerDone" role="status"></p>
+  <div class="row"><button class="main" id="ownerBackup">Download a backup</button><button id="ownerRestore">Put a backup back</button></div>
+  <label class="field">Someone lost their password and codes? Their email <input id="ownerMail" type="email" autocomplete="off" spellcheck="false"></label>
+  <div class="row"><button id="ownerWay">Make a way back in</button><button id="ownerClose">Close</button></div>
+</dialog>
+
+<dialog id="publishBox" aria-labelledby="publishTitle">
+  <h2 id="publishTitle"></h2>
+  <label class="choice"><input type="radio" name="how" value="free" checked><span><b>Free for everyone</b>Anyone can bring the car and its drive into Blender. The code never expires.</span></label>
+  <label class="choice"><input type="radio" name="how" value="showcase"><span><b>Showcase</b>Others can watch a video of the drive, but they get no code and no car.</span></label>
+  <p class="small">Your name and the first 20 seconds are shown to everyone. Many downloaded cars may not be passed on, so check that before you make one free.</p>
+  <div class="row"><button class="main" id="publishGo">Publish</button><button id="publishCancel">Cancel</button></div>
+</dialog>
+
+<dialog id="codeBox" aria-labelledby="codeTitle">
+  <h2 id="codeTitle"></h2>
+  <output id="code"></output>
+  <p id="codeUntil"></p>
+  <p id="codeOnly" class="small"></p>
+  <p>In Blender, press N in the 3D view, open the Drive tab and type the code there.</p>
+  <div id="codeHelp"><p class="small"></p><button class="text"></button></div>
+  <div class="row"><button class="main" id="codeCopy">Copy code</button><button id="codeDone">Close</button></div>
+</dialog>
+
+<div id="toast" role="status"></div>
+<div id="busy"><span></span></div>
+<div id="drop"><span></span></div>
+<script src="app.js"></script>
+</body>
+</html>
