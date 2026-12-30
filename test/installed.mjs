@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fakePad } from './run.mjs';
 
+delete process.env.DRIVE_RECORDER_HOME; // run.mjs sets it for the other tests
 const blender = process.argv[2];
 const programs = path.join(process.env.LOCALAPPDATA, 'Programs');
 const exe = fs.readdirSync(programs).map((d) => path.join(programs, d, 'EasyToAnimate.exe')).find((f) => fs.existsSync(f));
