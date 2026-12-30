@@ -51,7 +51,7 @@ try {
   await page.screenshot({ path: 'shots/start.png' });
   if (blender) {
     await page.click('#addon');
-    await page.waitForFunction(() => /^Done|not installed|could not/.test(document.querySelector('#toast').textContent), null, { timeout: 180000 });
+    await page.waitForFunction(() => /^Done|not installed|could not/.test(document.querySelector('#toast').textContent), null, { timeout: 330000 }); // the first start of Blender is slow here, and the app allows 5 minutes
     const said = await page.textContent('#toast');
     await page.screenshot({ path: 'shots/plugin.png' });
     assert.match(said, /^Done/);
