@@ -55,6 +55,7 @@ jobs:
           if ($p.ExitCode) { exit $p.ExitCode }
       - name: Use the installed app
         run: node test/installed.mjs "$env:BLENDER_EXE"
+        timeout-minutes: 8
       - name: Uninstall
         shell: pwsh
         run: |
