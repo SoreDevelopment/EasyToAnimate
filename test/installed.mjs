@@ -28,6 +28,7 @@ for (let i = 0; i < 30 && !title; i++) {
 }
 powershell(`Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\\shots\\desktop.png")`);
 console.log('window title:', title || 'none', 'exit code:', plain.exitCode);
+if (title !== 'EasyToAnimate') console.log(powershell(`Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; Get-Process EasyToAnimate | Where-Object MainWindowTitle | ForEach-Object { [System.Windows.Automation.AutomationElement]::FromHandle($_.MainWindowHandle).FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition) | ForEach-Object { $_.Current.Name } }`));
 assert.equal(title, 'EasyToAnimate');
 powershell('Get-Process EasyToAnimate | Where-Object MainWindowTitle | ForEach-Object { $_.CloseMainWindow() }');
 for (let i = 0; i < 20 && plain.exitCode === null; i++) await new Promise((r) => setTimeout(r, 500));
