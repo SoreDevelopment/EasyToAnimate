@@ -8,9 +8,9 @@ import time
 
 import bpy
 
-from . import codes, take
+from . import codes, look, take
 
-VERSION = "1.5.1"  # ADDON in the app
+VERSION = "1.6.1"  # ADDON in the app
 HOME = os.environ.get("DRIVE_RECORDER_HOME") or os.path.join(os.path.expanduser("~"), "DriveRecorder")
 OUTBOX = os.path.join(HOME, "from-blender")
 _status = {"text": "", "bad": False}
@@ -46,12 +46,15 @@ def _show(name):
     if not area or area.type != "VIEW_3D":
         return
     space, objects = area.spaces.active, bpy.data.collections[name].all_objects
+    if bpy.context.scene.world and bpy.context.scene.world.get(look.MARK):
+        look.view(space)
     view = space.region_3d
     space.clip_end = max(space.clip_end, 3000)
     camera = next((o for o in objects if o.type == "CAMERA"), None)
     if camera:
         space.use_local_camera = True  # leaves the scene's own camera alone
         space.camera = camera
+        space.overlay.show_relationship_lines = False  # dotted lines all over the picture
         view.view_perspective = "CAMERA"
         return
     car = next((o for o in objects if o.type == "EMPTY" and o.name.startswith("Drive")), None)
@@ -64,7 +67,7 @@ def _show(name):
 def _bring_in(folder):
     wm = bpy.context.window_manager
     try:
-        name = take.bring_in(folder)
+        name = take.bring_in(folder, lights=wm.drive_recorder_light)
     except Exception as e:  # shown in the panel, whatever went wrong
         import traceback
         traceback.print_exc()
@@ -77,6 +80,7 @@ def _bring_in(folder):
     bpy.ops.ed.undo_push(message="Bring in drive")
     _say(f"“{name}” is here. Press Space to play or stop.")
     if wm.drive_recorder_play and not bpy.app.background and not bpy.context.screen.is_animation_playing:
+        bpy.context.scene.sync_mode = "FRAME_DROP"  # real speed, also when this computer can't draw every frame
         bpy.ops.screen.animation_play()
     return True
 
@@ -390,6 +394,7 @@ class DRIVE_PT_options(Sub, bpy.types.Panel):
         col.prop(wm, "drive_recorder_play")
         col.prop(wm, "drive_recorder_show")
         col.prop(wm, "drive_recorder_hide")
+        col.prop(wm, "drive_recorder_light")
 
 
 class DRIVE_PT_send(Sub, bpy.types.Panel):
@@ -424,6 +429,9 @@ def register():
         name="Look at the new drive", default=True, description="Turn the 3D view to a drive as it comes in")
     bpy.types.WindowManager.drive_recorder_hide = bpy.props.BoolProperty(
         name="Hide earlier drives", default=True, description="Show only the newest drive. The earlier ones are hidden, not deleted")
+    bpy.types.WindowManager.drive_recorder_light = bpy.props.BoolProperty(
+        name="Light and colors of the app", default=True,
+        description="Light the scene as in EasyToAnimate. A scene that has a sun or a sky picture already keeps its own light")
     if not bpy.app.background:
         bpy.app.timers.register(_tick, first_interval=1.0, persistent=True)
 
@@ -433,7 +441,7 @@ def unregister():
         bpy.app.timers.unregister(_watch)
     if bpy.app.timers.is_registered(_tick):
         bpy.app.timers.unregister(_tick)
-    for p in ("code", "scene", "play", "show", "hide"):
+    for p in ("code", "scene", "play", "show", "hide", "light"):
         delattr(bpy.types.WindowManager, f"drive_recorder_{p}")
     for c in reversed(CLASSES):
         bpy.utils.unregister_class(c)

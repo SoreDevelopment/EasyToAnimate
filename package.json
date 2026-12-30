@@ -1,6 +1,6 @@
 {
   "name": "drive-recorder",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "Drive a car with a controller and get it back into Blender as an animation",
   "main": "main.js",
   "author": "SoreDevelopment",

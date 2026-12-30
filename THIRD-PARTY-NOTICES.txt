@@ -3,6 +3,7 @@ EasyToAnimate is made with the software below. Each part keeps its own license.
 ==============================================================================
 three (MIT)
 https://www.npmjs.com/package/three
+Also used for blender/drive_recorder/room.hdr, a picture rendered from its RoomEnvironment.
 ==============================================================================
 
 The MIT License

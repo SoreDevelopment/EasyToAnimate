@@ -14,6 +14,6 @@ if (service) fs.writeFileSync('dist/service.json', JSON.stringify(service)); els
 const d = 'node_modules/three/examples/jsm/libs/draco/gltf';
 for (const f of fs.readdirSync(d)) fs.copyFileSync(path.join(d, f), `dist/draco/${f}`);
 const files = {};
-for (const f of ['__init__.py', 'take.py', 'codes.py', 'blender_manifest.toml']) files[f] = fs.readFileSync(`blender/drive_recorder/${f}`);
+for (const f of ['__init__.py', 'take.py', 'codes.py', 'look.py', 'room.hdr', 'blender_manifest.toml']) files[f] = fs.readFileSync(`blender/drive_recorder/${f}`);
 if (service) files['service.json'] = new TextEncoder().encode(JSON.stringify(service));
 fs.writeFileSync('blender/drive_recorder_addon.zip', zipSync(files));

@@ -1,6 +1,6 @@
 schema_version = "1.0.0"
 id = "drive_recorder"
-version = "1.5.1"
+version = "1.6.1"
 name = "EasyToAnimate Link"
 tagline = "Type a code from EasyToAnimate to get your animated car"
 maintainer = "EasyToAnimate"

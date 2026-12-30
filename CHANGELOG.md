@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1
+
+- Drives look the same in Blender as in the app, with its light, reflections, colors and road.
+- Tracks come into Blender at their real size. Small ones used to be cut off by the camera.
+- Playback in Blender keeps the real speed.
+- The Blender plugin is new too: press **Update the Blender plugin** on the app's first page, then restart Blender.
+
 ## 1.6.0
 
 First release on GitHub.

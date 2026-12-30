@@ -336,7 +336,7 @@ ipcMain.handle('save', async (_e, name, data) => {
   return r.filePath;
 });
 
-const ADDON = '1.5.1'; // VERSION in the add-on
+const ADDON = '1.6.1'; // VERSION in the add-on
 const PLUGIN = path.join(HOME, 'EasyToAnimate Link.zip');
 /** Leaves the plugin where Blender can find it: the plugin offers to update itself from there. */
 function offerPlugin() {

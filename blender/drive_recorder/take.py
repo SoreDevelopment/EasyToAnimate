@@ -7,6 +7,8 @@ import os
 import bpy
 from mathutils import Euler, Matrix, Vector
 
+from . import look
+
 AXES = "xyz"
 
 
@@ -81,29 +83,44 @@ def _still(values):
     return max(values) - min(values) < 1e-6 and abs(values[0]) < 1e-6
 
 
-def _place(folder, take, name, known):
-    """The scene that was driven in. It is only added once, however many drives use it."""
+def _place(folder, take, name, col, known, scale):
+    """The scene that was driven in, in real size. It is only added once, however many drives use it."""
     path = os.path.join(folder, take["scene"])
     with open(path, "rb") as f:
-        mark = hashlib.sha1(f.read()).hexdigest()
+        mark = col["drive_recorder_place"] = hashlib.sha1(f.read()).hexdigest()
     for c in bpy.data.collections:
         if c.get("drive_recorder_scene") == mark and c.all_objects:
-            return
+            if abs(c.get("drive_recorder_scale", 1.0) / scale - 1) < 1e-4:
+                c.hide_viewport = c.hide_render = False
+                return
+            c.hide_viewport = c.hide_render = True  # the same place in another size, from an older version
     place = bpy.data.collections.new(f"{name} Scene")
     bpy.context.scene.collection.children.link(place)
     place["drive_recorder_scene"] = mark
+    place["drive_recorder_scale"] = scale
     known.add(place)
-    _move_to(place, _import_glb(path))
+    new = _import_glb(path)
+    _move_to(place, new)
+    look.scan(new)
+    if abs(scale - 1) > 1e-6:
+        size = _empty(place, f"{name} Scene Size", "PLAIN_AXES", 1)
+        size.scale = scale, scale, scale
+        for ob in new:
+            if ob.parent is None:
+                ob.parent = size
 
 
 def hide_earlier(keep):
-    """Hides the cars of earlier drives. Nothing is deleted."""
+    """Hides the cars of earlier drives, and the places they drove in. Nothing is deleted."""
+    here = bpy.data.collections[keep].get("drive_recorder_place")
     for c in bpy.data.collections:
+        if c.get("drive_recorder_scene") and c["drive_recorder_scene"] != here:
+            c.hide_viewport = c.hide_render = True
         if c.get("drive_recorder") and c.name != keep:
             c.hide_viewport = c.hide_render = True
 
 
-def bring_in(folder, scene=None):
+def bring_in(folder, scene=None, lights=True):
     """Returns the name of the new collection."""
     scene = scene or bpy.context.scene
     with open(os.path.join(folder, "drive.json"), encoding="utf-8") as f:
@@ -128,8 +145,12 @@ def bring_in(folder, scene=None):
     # The rig: one empty per moving part.
     placement = _empty(col, f"{name} Start", "ARROWS", size * 2)
     align = _matrix(take["align"])
-    if take.get("placement"):  # driven in a scene: use the scene's own places
+    unit = 1.0  # units of this scene in a metre
+    if take.get("scene"):
+        pass  # it comes along, so it takes its real size: a tiny one would be cut off by the camera
+    elif take.get("placement"):  # driven in a scene: use the scene's own places
         placement.matrix_world = _matrix(take["placement"])
+        unit = placement.matrix_world.to_scale().x
     elif originals:
         placement.matrix_world = align.inverted()
     col["drive_recorder"] = True
@@ -180,14 +201,19 @@ def bring_in(folder, scene=None):
             if ob.type == "EMPTY" and not ob.children:
                 bpy.data.objects.remove(ob)
 
+    if not (take.get("ground") or take.get("placement") or originals):
+        ground = look.flat_road("Drive Ground", take["tracks"]["root.lx"][0], take["tracks"]["root.ly"][0])
+        col.objects.link(ground)
+        ground.parent = placement
     if take.get("ground"):
         new = _import_glb(os.path.join(folder, take["ground"]))
         _move_to(col, new)
+        look.pave(new)
         for ob in new:
             if ob.parent is None:
                 ob.parent = placement
     if take.get("scene"):
-        _place(folder, take, name, known)
+        _place(folder, take, name, col, known, 1 / _matrix(take["placement"]).to_scale().x if take.get("placement") else 1.0)
     _drop_empty_collections(known)
 
     # The drive, one key on every frame of this scene.
@@ -209,6 +235,7 @@ def bring_in(folder, scene=None):
     if "cam.lx" in take["tracks"]:
         data = bpy.data.cameras.new(f"{name} Camera")
         data.sensor_fit = "VERTICAL"
+        data.clip_start, data.clip_end = 0.08 * unit, 9000 * unit
         camera = bpy.data.objects.new(f"{name} Camera", data)
         camera.rotation_mode = "XYZ"
         camera.parent = placement
@@ -240,6 +267,12 @@ def bring_in(folder, scene=None):
             actions[ob] = _curves(ob, f"{name} {ob.name}")
         _key(actions[ob], ob, "location" if ch[0] == "l" else "rotation_euler", axis, frames, values, node.startswith("wheel"))
 
+    bpy.context.view_layer.update()
+    for c in bpy.data.collections:
+        if c.get("drive_recorder_scene") and take.get("scene"):
+            look.open_sky(c.all_objects, placement.matrix_world @ Vector([take["tracks"][f"root.l{a}"][0] for a in AXES]))
+    if lights and not originals and (take.get("scene") or not take.get("placement")):
+        look.light(scene)
     scene.frame_end = max(scene.frame_end, frames[-1])
     scene.frame_set(start)
     return col.name
