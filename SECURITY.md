@@ -1,5 +1,5 @@
 # Security
 
-Please don't open a public issue for a security problem. Use **Report a vulnerability** on the [Security page](https://github.com/SoreDevelopment/EasyToAnimate/security) of this repository, and say how to reproduce it.
+Please don't describe a security problem in public. [Open an issue](https://github.com/SoreDevelopment/EasyToAnimate/issues) that only says you found one, without details, and we'll agree on a private way to send them.
 
 Only the latest release gets fixes.
